@@ -1,4 +1,4 @@
-﻿import aiosqlite
+import aiosqlite
 from datetime import datetime
 
 DB_PATH = "doxx.db"

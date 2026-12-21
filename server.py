@@ -1,4 +1,4 @@
-﻿import aiohttp
+import aiohttp
 from aiohttp import web
 import json, os, time
 from datetime import datetime, timezone
