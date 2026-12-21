@@ -12,14 +12,18 @@ async def send_webhook(data: dict):
         embed = {"title": "🎯 Neuer Klick geloggt", "color": 0x00ff88,
                  "timestamp": datetime.now(timezone.utc).isoformat(),
                  "fields": []}
-        for k, v in data.items():
-            embed["fields"].append({"name": k,
+        for k, v in list(data.items())[:25]:
+            embed["fields"].append({"name": str(k)[:256],
                 "value": f"```{str(v)[:1000]}```" if v else "`–`",
                 "inline": False})
         try:
-            await s.post(WEBHOOK_URL, json={"embeds": [embed]})
+            async with s.post(WEBHOOK_URL, json={"embeds": [embed]}) as resp:
+                print(f"[SRV] ✅ Webhook-Status: {resp.status}", flush=True)
+                if resp.status != 204:
+                    txt = await resp.text()
+                    print(f"[SRV] ⚠️ Webhook-Response: {txt[:500]}", flush=True)
         except Exception as e:
-            print("Webhook-Fehler:", e, flush=True)
+            print(f"[SRV] ❌ Webhook-Fehler: {e}", flush=True)
 
 async def geo_lookup(ip: str):
     try:
