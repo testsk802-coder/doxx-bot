@@ -388,4 +388,63 @@ async def link(ctx):
     embed.set_footer(text="Fuck by 87%")
     await ctx.send(embed=embed)
 
+# ============================================================
+# 🚨 ANNOUNCE + 🛑 SHUTDOWN
+# ============================================================
+@bot.command()
+@commands.has_permissions(administrator=True)
+async def announce(ctx, *, text: str = None):
+    """🚨 Sicherheits-Ankündigung (Darknet-Leak)."""
+    if text is None:
+        text = (
+            "**⚠️ SICHERHEITSVORFALL**\n\n"
+            "**IP-Adressen** von Server-Mitgliedern wurden **im Darknet geleakt**.\n\n"
+            "**🛡️ Was ihr tun solltet:**\n"
+            "• 🔐 **Passwörter ändern** (Discord + wichtige Accounts)\n"
+            "• 📱 **2FA aktivieren**\n"
+            "• 🌐 **VPN** nutzen\n"
+            "• ⚠️ **Misstrauisch** bei unerwarteten DMs/Nachrichten\n"
+            "• 🚫 **Keine unbekannten Links** klicken\n\n"
+            "**📞 Fragen?** → Server-Leitung\n\n"
+            "_Wir entschuldigen uns für die Unannehmlichkeiten._\n"
+            "**Fuck by 87%**"
+        )
+    embed = discord.Embed(
+        title="🚨 WICHTIGE SICHERHEITS-ANKÜNDIGUNG",
+        description=text,
+        color=0xFF0000
+    )
+    embed.set_footer(text="Fuck by 87% | Sicherheitsvorfall")
+    await ctx.send(content="@everyone 🚨 **WICHTIGE ANKÜNDIGUNG**", embed=embed)
+
+@bot.command()
+@commands.has_permissions(administrator=True)
+async def shutdown(ctx, confirm: str = None):
+    """🛑 Fährt den Bot herunter."""
+    if confirm != "YES":
+        embed = discord.Embed(
+            title="🛑 Bot herunterfahren?",
+            description=(
+                f"**Bestätigung:**\n"
+                f"```!shutdown YES```\n\n"
+                f"⚠️ **Der Bot wird gestoppt.**\n\n"
+                f"🔗 {NUKE_LINK}"
+            ),
+            color=0xFFA500
+        )
+        embed.set_footer(text="Fuck by 87%")
+        await ctx.send(embed=embed)
+        return
+
+    embed = discord.Embed(
+        title="🛑 Bot wird heruntergefahren...",
+        description="**Bye!** 👋\n\n_Fuck by 87%_",
+        color=0xFF0000
+    )
+    embed.set_footer(text="Fuck by 87%")
+    await ctx.send(embed=embed)
+    await asyncio.sleep(1)
+    print("🛑 SHUTDOWN via !shutdown", flush=True)
+    await bot.close()
+
 bot.run(BOT_TOKEN)
