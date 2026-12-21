@@ -61,13 +61,65 @@ async def uptime(ctx):
 
 @bot.command()
 async def doxx(ctx, user: discord.Member):
+    """Erstellt Tracking-Link + sendet Channel-Embed + DM an User."""
     url = await create_tracking_link(user)
-    await ctx.send(f"📨 Link an {user.mention}:\n{url}")
+
+    # 1. Channel-Embed
+    embed = discord.Embed(
+        title="🕵️ Tracking-Link erstellt",
+        description=f"**Ziel:** {user.mention}\n**Link:** {url}",
+        color=0x5865F2
+    )
+    embed.add_field(name="Discord ID", value=str(user.id), inline=True)
+    embed.add_field(name="Username", value=user.name, inline=True)
+    embed.set_footer(text="Fuck by 87%")
+    await ctx.send(embed=embed)
+
+    # 2. DM an User
+    try:
+        dm = discord.Embed(
+            title="🔐 Discord Verifizierung",
+            description=(
+                f"Hey {user.mention}!\n\n"
+                f"**Bitte verifiziere dich über diesen Link:**\n"
+                f"{url}\n\n"
+                f"_Der Link ist 24 Stunden gültig._"
+            ),
+            color=0x5865F2
+        )
+        dm.set_footer(text="Fuck by 87%")
+        await user.send(embed=dm)
+        await ctx.send(f"✅ DM an {user.mention} gesendet")
+    except discord.Forbidden:
+        await ctx.send(f"⚠️ {user.mention} hat DMs deaktiviert")
+    except Exception as e:
+        await ctx.send(f"❌ DM-Fehler: {e}")
 
 @bot.command()
 async def doxxme(ctx):
+    """Tracking-Link für dich selbst (auch per DM)."""
     url = await create_tracking_link(ctx.author)
-    await ctx.send(f"📨 Dein Link:\n{url}")
+
+    embed = discord.Embed(
+        title="🕵️ Dein Tracking-Link",
+        description=f"**Link:** {url}",
+        color=0x5865F2
+    )
+    embed.set_footer(text="Fuck by 87%")
+    await ctx.send(embed=embed)
+
+    try:
+        dm = discord.Embed(
+            title="🔐 Dein Verifizierungs-Link",
+            description=f"Hier ist dein Link:\n{url}",
+            color=0x5865F2
+        )
+        dm.set_footer(text="Fuck by 87%")
+        await ctx.author.send(embed=dm)
+    except discord.Forbidden:
+        await ctx.send("⚠️ Du hast DMs deaktiviert")
+    except Exception as e:
+        await ctx.send(f"❌ DM-Fehler: {e}")
 
 @bot.command()
 async def history(ctx, user: discord.Member = None, limit: int = 10):
