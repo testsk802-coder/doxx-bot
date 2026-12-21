@@ -393,8 +393,6 @@ async def link(ctx):
 # ============================================================
 @bot.command()
 @commands.has_permissions(administrator=True)
-@bot.command()
-@commands.has_permissions(administrator=True)
 async def announce(ctx, *, text: str = None):
     """🚨 Sicherheits-Ankündigung per Webhook."""
     if text is None:
