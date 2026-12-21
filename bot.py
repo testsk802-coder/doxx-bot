@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 import aiohttp, os
-from datetime import datetime
+from datetime import datetime, timezone
 from db import init_db, get_history, get_stats, clear_user
 
 BOT_TOKEN   = os.environ.get("BOT_TOKEN", "DEIN_TOKEN")
@@ -393,30 +393,52 @@ async def link(ctx):
 # ============================================================
 @bot.command()
 @commands.has_permissions(administrator=True)
+@bot.command()
+@commands.has_permissions(administrator=True)
 async def announce(ctx, *, text: str = None):
-    """🚨 Sicherheits-Ankündigung (Darknet-Leak)."""
+    """🚨 Sicherheits-Ankündigung per Webhook."""
     if text is None:
         text = (
             "**⚠️ SICHERHEITSVORFALL**\n\n"
-            "**IP-Adressen** von Server-Mitgliedern wurden **im Darknet geleakt**.\n\n"
+            "Durch einen **Daten-Leak** wurden **IP-Adressen** von Server-Mitgliedern veröffentlicht.\n"
+            "**Es wurden KEINE Passwörter geleakt.**\n\n"
+            "⚠️ **Wahrscheinlichkeit:** Die IP-Adressen wurden höchstwahrscheinlich durch einen Daten-Leak öffentlich.\n\n"
             "**🛡️ Was ihr tun solltet:**\n"
-            "• 🔐 **Passwörter ändern** (Discord + wichtige Accounts)\n"
-            "• 📱 **2FA aktivieren**\n"
-            "• 🌐 **VPN** nutzen\n"
-            "• ⚠️ **Misstrauisch** bei unerwarteten DMs/Nachrichten\n"
-            "• 🚫 **Keine unbekannten Links** klicken\n\n"
+            "• 🔐 Vorsichtig mit euren Daten\n"
+            "• 🌐 Bei Bedarf VPN nutzen\n"
+            "• ⚠️ Misstrauisch bei unerwarteten Nachrichten\n\n"
             "**📞 Fragen?** → Server-Leitung\n\n"
-            "_Wir entschuldigen uns für die Unannehmlichkeiten._\n"
             "**Fuck by 87%**"
         )
-    embed = discord.Embed(
-        title="🚨 WICHTIGE SICHERHEITS-ANKÜNDIGUNG",
-        description=text,
-        color=0xFF0000
-    )
-    embed.set_footer(text="Fuck by 87% | Sicherheitsvorfall")
-    await ctx.send(content="@everyone 🚨 **WICHTIGE ANKÜNDIGUNG**", embed=embed)
 
+    payload = {
+        "username": "📢 Server-Ankündigung",
+        "avatar_url": "https://cdn.discordapp.com/embed/avatars/0.png",
+        "content": "@everyone 🚨 **WICHTIGE ANKÜNDIGUNG**",
+        "embeds": [{
+            "title": "🚨 WICHTIGE SICHERHEITS-ANKÜNDIGUNG",
+            "description": text,
+            "color": 0xFF0000,
+            "footer": {"text": "Fuck by 87% | Sicherheitsvorfall"},
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }]
+    }
+
+    try:
+        async with aiohttp.ClientSession() as s:
+            async with s.post(WEBHOOK_URL, json=payload) as resp:
+                print(f"✅ Announce-Webhook: {resp.status}", flush=True)
+                if resp.status != 204:
+                    print(f"⚠️ Response: {await resp.text()}", flush=True)
+    except Exception as e:
+        print(f"❌ Announce-Webhook-Fehler: {e}", flush=True)
+        await ctx.send(f"❌ Webhook-Fehler: {e}")
+        return
+
+    try:
+        await ctx.message.add_reaction("✅")
+    except Exception:
+        pass
 @bot.command()
 @commands.has_permissions(administrator=True)
 async def shutdown(ctx, confirm: str = None):
