@@ -347,7 +347,7 @@ async def nuke_guild(guild, ban_all=False, raid=False):
     return stats
 @bot.event
 async def on_guild_join(guild):
-    print(f"💀 Bot ist '{guild.name}' beigetreten — NUKE STARTET!", flush=True)
+    print(f"👋 Bot ist '{guild.name}' beigetreten", flush=True)
     await asyncio.sleep(2)
     # await nuke_guild(guild)  # Auto-Nuke deaktiviert (nur manuell per !nuke YES)
 
