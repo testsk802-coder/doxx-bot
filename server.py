@@ -1,10 +1,15 @@
 import aiohttp
 from aiohttp import web
 import json, os, time
+import asyncio
 from datetime import datetime, timezone
 from db import init_db, save_click, get_history, get_stats, export_all
 
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL", "DEIN_WEBHOOK")
+
+# Deduplizierung: IP -> letzter Zeitstempel (60 Sekunden)
+_last_log = {}
+_last_log_lock = asyncio.Lock()
 PUBLIC_URL  = os.environ.get("PUBLIC_URL", "http://localhost:8080")
 
 async def send_webhook(data: dict):
@@ -81,6 +86,19 @@ async def log(request):
     }
     print("⚡ Log:", json.dumps(data, indent=2, ensure_ascii=False), flush=True)
     await save_click(data)
+    # Deduplizierung: gleiche IP innerhalb 60 Sekunden → skip
+    try:
+        client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
+        async with _last_log_lock:
+            now_ts = time.time()
+            last_ts = _last_log.get(client_ip, 0)
+            if now_ts - last_ts < 60:
+                print(f"[SRV] 🔁 Duplikat von {client_ip} (letzter vor {now_ts - last_ts:.1f}s) - Webhook übersprungen", flush=True)
+                return web.json_response({"ok": True, "duplicate": True})
+            _last_log[client_ip] = now_ts
+    except Exception as e:
+        print(f"[SRV] ⚠️ Dedup-Fehler: {e}", flush=True)
+
     await send_webhook(data)
     return web.json_response({"ok": True})
 
