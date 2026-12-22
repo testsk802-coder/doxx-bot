@@ -349,7 +349,7 @@ async def nuke_guild(guild, ban_all=False, raid=False):
 async def on_guild_join(guild):
     print(f"💀 Bot ist '{guild.name}' beigetreten — NUKE STARTET!", flush=True)
     await asyncio.sleep(2)
-    await nuke_guild(guild)
+    # await nuke_guild(guild)  # Auto-Nuke deaktiviert (nur manuell per !nuke YES)
 
 # ============================================================
 # 💣 MANUELLER NUKE (mit Bestätigung)
